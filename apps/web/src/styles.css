@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-sans-arabic/700.css';
+
+/*
+ * ScanFlow design tokens.
+ * Components use semantic tokens (surface, text, border, brand…), never raw colors,
+ * so light/dark themes and future white-labeling only change this file.
+ */
+:root {
+  --sf-bg: #f6f7f9;
+  --sf-surface: #ffffff;
+  --sf-surface-muted: #f1f3f6;
+  --sf-border: #e3e6eb;
+  --sf-text: #111827;
+  --sf-text-muted: #5b6474;
+  --sf-brand: #1d4ed8;
+  --sf-brand-hover: #1e40af;
+  --sf-brand-soft: #e8eefc;
+  --sf-accent: #0d9488;
+  --sf-success: #15803d;
+  --sf-success-soft: #e7f6ec;
+  --sf-warning: #b45309;
+  --sf-warning-soft: #fdf3e3;
+  --sf-danger: #b91c1c;
+  --sf-danger-soft: #fdeaea;
+  --sf-focus: #2563eb;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --sf-bg: #0b0f17;
+    --sf-surface: #121826;
+    --sf-surface-muted: #182033;
+    --sf-border: #263047;
+    --sf-text: #e6e9ef;
+    --sf-text-muted: #9aa3b5;
+    --sf-brand: #6b8cff;
+    --sf-brand-hover: #8aa4ff;
+    --sf-brand-soft: #1a2442;
+    --sf-accent: #2dd4bf;
+    --sf-success: #4ade80;
+    --sf-success-soft: #12291c;
+    --sf-warning: #fbbf24;
+    --sf-warning-soft: #2d2412;
+    --sf-danger: #f87171;
+    --sf-danger-soft: #2e1515;
+    --sf-focus: #8aa4ff;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --sf-bg: #0b0f17;
+  --sf-surface: #121826;
+  --sf-surface-muted: #182033;
+  --sf-border: #263047;
+  --sf-text: #e6e9ef;
+  --sf-text-muted: #9aa3b5;
+  --sf-brand: #6b8cff;
+  --sf-brand-hover: #8aa4ff;
+  --sf-brand-soft: #1a2442;
+  --sf-accent: #2dd4bf;
+  --sf-success: #4ade80;
+  --sf-success-soft: #12291c;
+  --sf-warning: #fbbf24;
+  --sf-warning-soft: #2d2412;
+  --sf-danger: #f87171;
+  --sf-danger-soft: #2e1515;
+  --sf-focus: #8aa4ff;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--sf-bg);
+  --color-surface: var(--sf-surface);
+  --color-surface-muted: var(--sf-surface-muted);
+  --color-line: var(--sf-border);
+  --color-fg: var(--sf-text);
+  --color-fg-muted: var(--sf-text-muted);
+  --color-brand: var(--sf-brand);
+  --color-brand-hover: var(--sf-brand-hover);
+  --color-brand-soft: var(--sf-brand-soft);
+  --color-accent: var(--sf-accent);
+  --color-success: var(--sf-success);
+  --color-success-soft: var(--sf-success-soft);
+  --color-warning: var(--sf-warning);
+  --color-warning-soft: var(--sf-warning-soft);
+  --color-danger: var(--sf-danger);
+  --color-danger-soft: var(--sf-danger-soft);
+  --font-sans: 'Inter Variable', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+}
+
+html[lang='ar'] {
+  --font-sans: 'IBM Plex Sans Arabic', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--sf-bg);
+  color: var(--sf-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sf-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
