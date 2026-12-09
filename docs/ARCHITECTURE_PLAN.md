@@ -446,7 +446,7 @@ Each entry states only what is actually implemented and tested.
 
 | Step | Status | Notes |
 |---|---|---|
-| 0. Foundation | ✅ Implemented & tested (2026-12-06, re-verified 2026-12-09) — live PostgreSQL and S3 (SeaweedFS) verified 2026-12-09; still pending: first CI run | See details below |
+| 0. Foundation | ✅ **Complete** (2026-12-09) — implemented & tested 2026-12-06, re-verified 2026-12-09; live PostgreSQL and S3 (SeaweedFS) verified; first GitHub Actions run green: [run 48400351473](https://github.com/hpop95298-dotco/ScanFlow/actions/runs/48400351473) | See details below |
 | 1–9 | ⏳ Not started | — |
 
 ### Step 0 — what is actually implemented and verified
@@ -459,7 +459,7 @@ Each entry states only what is actually implemented and tested.
 | Shared | Credits (single source of truth, frozen), locale/direction helpers, health Zod schemas | 5 Vitest tests |
 | Web | React 19 + Vite 8 + Tailwind 4; design tokens (light/dark/system); app shell with sidebar + mobile drawer; AR/EN with full RTL mirroring; type-checked translation keys; dashboard with live API/DB status and honest roadmap; "Planned" placeholders for unbuilt modules; 404; **About & Credits page** | 9 Vitest + Testing Library tests; browser check at desktop and 375 px in both languages (fixed a 14 px mobile overflow and a bidi-ordering bug found during the check) |
 | C++ engine | CMake + C++20, stateless JSON stdin/stdout protocol v1, `version` command, error codes, pinned dependencies (nlohmann/json, GoogleTest, SHA-256), `build.ps1`, zero warnings at `/W4` | 7 GoogleTest tests; CLI run end-to-end (exit 0 / 1) |
-| CI | GitHub Actions workflow (web/API checks + Linux engine build/tests) | ⚠️ Written but **not yet run** — no remote repository |
+| CI | GitHub Actions workflow (web/API checks + Linux engine build/tests) | ✅ First run green on 2026-12-09 (see re-verification below) |
 
 **Re-verification on 2026-12-09**
 
@@ -474,7 +474,7 @@ Each entry states only what is actually implemented and tested.
 | Object storage (SeaweedFS `chrislusf/seaweedfs:4.55`, `weed mini`) | ✅ Tested from the host with `amazon/aws-cli:2.42.0` against `http://localhost:8333` (path-style): startup bucket `scanflow-dev` present; anonymous request → 403; wrong secret → `SignatureDoesNotMatch`; create bucket `scanflow-smoke` ✅; upload 256 KiB random object ✅; download, SHA-256 identical ✅; container force-recreated → object still downloadable, SHA-256 identical (named volume `seaweedfsdata` persists) ✅; delete object ✅ then HEAD → 404; delete bucket ✅ |
 | Migrations / RLS | ⏳ Not implemented yet (Step 1) — nothing run against the database beyond the readiness ping |
 | Local engine CI-command validation | ✅ PASS — the exact `engine` job commands from `.github/workflows/ci.yml`, run locally on Linux (CMake 3.31.6, GCC 13.3): configure and build successful (no warnings in ScanFlow code), CTest 7/7 passed, pinned dependency SHA-256 hashes verified. This is a local run, **not** a GitHub Actions run |
-| GitHub Actions CI | ❌ NOT RUN — no remote repository or workflow run yet. Step 0 stays open until it passes |
+| GitHub Actions CI | ✅ PASS — [run 48400351473](https://github.com/hpop95298-dotco/ScanFlow/actions/runs/48400351473) on 2026-12-09, commit `c769f1b` (private repository `hpop95298-dotco/ScanFlow`). `web-and-api` (Node 22.23.5): frozen install, format, lint, typecheck, tests (shared 5, API 9, web 9), build — all passed. `engine` (runner image ubuntu-26.04, GCC 15.2.0): configure, build (no compiler warnings), CTest 7/7 — all passed |
 
 **Known limitations after Step 0**
 - Object storage is a local service only: the API has no S3 client yet (arrives with the first file feature). The `S3_*` values in `.env.example` describe the service; existing `.env` files still carry unused `MINIO_*` lines and can be refreshed from `.env.example`.
@@ -484,6 +484,8 @@ Each entry states only what is actually implemented and tested.
 - The project folder is inside OneDrive; syncing `node_modules` and build output is slow and can lock files. Moving the repository outside OneDrive is recommended.
 - Arabic UI texts are working translations pending review by the project owners.
 - The `mailpit` image uses the `latest` tag (local dev only); pin before any shared environment. SeaweedFS is pinned to 4.55.
+- GitHub Actions warns that `actions/checkout@v4`, `actions/setup-node@v4` and `pnpm/action-setup@v4` target the deprecated Node.js 20 runtime (currently forced onto Node.js 24). Not a failure; update the action versions in a later maintenance change.
+- `ubuntu-latest` now resolves to Ubuntu 26.04 (GCC 15.2), while local Linux validation used Ubuntu 24.04 (GCC 13.3); both passed.
 
 ---
 
