@@ -156,17 +156,20 @@ describe('db:bootstrap', () => {
 });
 
 describe('db:migrate', () => {
-  it('applies 001 on a fresh database and nothing on a re-run', async () => {
+  it('applies every migration on a fresh database and nothing on a re-run', async () => {
+    const files = await loadMigrations(DEFAULT_MIGRATIONS_DIR);
     const first = await runMigrations({ url: ownerUrl, directory: DEFAULT_MIGRATIONS_DIR });
-    expect(first.applied.map((file) => file.fileName)).toEqual(['001_foundations.sql']);
+    expect(first.applied.map((file) => file.fileName)).toEqual(files.map((file) => file.fileName));
+    expect(first.applied[0]?.fileName).toBe('001_foundations.sql');
     expect(first.alreadyApplied).toBe(0);
 
     const second = await runMigrations({ url: ownerUrl, directory: DEFAULT_MIGRATIONS_DIR });
     expect(second.applied).toEqual([]);
-    expect(second.alreadyApplied).toBe(1);
+    expect(second.alreadyApplied).toBe(files.length);
   });
 
-  it('records the SHA-256 checksum of the normalized file', async () => {
+  it('records the SHA-256 checksum of every normalized file', async () => {
+    const files = await loadMigrations(DEFAULT_MIGRATIONS_DIR);
     const content = await readFile(
       path.join(DEFAULT_MIGRATIONS_DIR, '001_foundations.sql'),
       'utf8',
@@ -177,7 +180,10 @@ describe('db:migrate', () => {
         SELECT version, name, checksum FROM scanflow.schema_migrations ORDER BY version
       `,
     );
-    expect(recorded).toEqual([{ version: 1, name: 'foundations', checksum: checksumOf(content) }]);
+    expect(recorded[0]).toEqual({ version: 1, name: 'foundations', checksum: checksumOf(content) });
+    expect(recorded).toEqual(
+      files.map((file) => ({ version: file.version, name: file.name, checksum: file.checksum })),
+    );
   });
 
   it('refuses to run when an applied migration file was modified', async () => {
@@ -186,7 +192,7 @@ describe('db:migrate', () => {
     const file = path.join(dir, '001_foundations.sql');
     await writeFile(file, `${await readFile(file, 'utf8')}\n-- edited after being applied\n`);
     await writeFile(
-      path.join(dir, '002_next.sql'),
+      path.join(dir, '999_next.sql'),
       'CREATE TABLE scanflow.tamper_probe (id int);\n',
     );
 
@@ -204,7 +210,7 @@ describe('db:migrate', () => {
     const dir = path.join(tempDir, 'failing');
     await cp(DEFAULT_MIGRATIONS_DIR, dir, { recursive: true });
     await writeFile(
-      path.join(dir, '002_broken.sql'),
+      path.join(dir, '999_broken.sql'),
       'CREATE TABLE scanflow.rollback_probe (id int);\nINSERT INTO scanflow.rollback_probe VALUES (1);\nSELECT 1 / 0;\n',
     );
 
@@ -221,7 +227,8 @@ describe('db:migrate', () => {
       owner,
       sql<{ version: number }>`SELECT version FROM scanflow.schema_migrations ORDER BY version`,
     );
-    expect(versions).toEqual([{ version: 1 }]);
+    const files = await loadMigrations(DEFAULT_MIGRATIONS_DIR);
+    expect(versions).toEqual(files.map((file) => ({ version: file.version })));
   });
 
   it('refuses to run while another run holds the migration lock', async () => {
@@ -266,7 +273,7 @@ describe('db:migrate', () => {
 });
 
 describe('migration 001 objects', () => {
-  it('creates no tenant tables yet; every object is owned by scanflow_owner', async () => {
+  it('creates its objects, and every object in the schema is owned by scanflow_owner', async () => {
     const objects = await rows(
       connect(superUrl),
       sql<{ kind: string; name: string; owner: string }>`
@@ -280,12 +287,15 @@ describe('migration 001 objects', () => {
         ORDER BY 1, 2
       `,
     );
-    expect(objects).toEqual([
-      { kind: 'function', name: 'app_current_org_id', owner: ROLE_OWNER },
-      { kind: 'function', name: 'app_current_user_id', owner: ROLE_OWNER },
-      { kind: 'function', name: 'reject_modification', owner: ROLE_OWNER },
-      { kind: 'relation', name: 'schema_migrations', owner: ROLE_OWNER },
-    ]);
+    expect(objects).toEqual(
+      expect.arrayContaining([
+        { kind: 'function', name: 'app_current_org_id', owner: ROLE_OWNER },
+        { kind: 'function', name: 'app_current_user_id', owner: ROLE_OWNER },
+        { kind: 'function', name: 'reject_modification', owner: ROLE_OWNER },
+        { kind: 'relation', name: 'schema_migrations', owner: ROLE_OWNER },
+      ]),
+    );
+    expect(objects.filter((object) => object.owner !== ROLE_OWNER)).toEqual([]);
   });
 
   it('scanflow_app owns nothing in the database', async () => {
