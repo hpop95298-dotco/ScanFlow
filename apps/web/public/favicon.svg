@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#1d4ed8"/>
-  <path d="M9 8h3v16H9zM14 8h1.5v16H14zM17.5 8h3v16h-3zM22.5 8H24v16h-1.5z" fill="#fff"/>
-  <path d="M6 16h20" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="ScanFlow"><title>ScanFlow</title><rect width="32" height="32" rx="7" fill="#111A33"/><g transform="translate(2.56 2.56) scale(0.56)"><g fill="none" stroke="#8EA5F6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15V9a5 5 0 0 1 5-5h6"/><path d="M33 4h6a5 5 0 0 1 5 5v6"/><path d="M44 33v6a5 5 0 0 1-5 5h-6"/><path d="M15 44H9a5 5 0 0 1-5-5v-6"/></g><rect x="13" y="15.5" width="15" height="4.5" rx="2.25" fill="#FFFFFF"/><rect x="13" y="28" width="9" height="4.5" rx="2.25" fill="#FFFFFF"/><rect x="13" y="21.75" width="21" height="4.5" rx="2.25" fill="#4FD0DE"/><circle cx="40.5" cy="24" r="3" fill="#4FD0DE"/></g></svg>

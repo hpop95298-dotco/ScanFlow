@@ -1,0 +1,394 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "$description": "ScanFlow design tokens — single source of truth. apps/web/scripts/build-tokens.ts turns this file into apps/web/src/styles/tokens.css. Do not edit tokens.css by hand. See docs/design/DESIGN_SYSTEM.md.",
+  "meta": {
+    "version": "1.0.0",
+    "updated": "2026-12-10",
+    "status": "proposal — awaiting owner approval together with the brand direction"
+  },
+  "color": {
+    "brand": {
+      "ink": {
+        "$type": "color",
+        "$value": "#111A33",
+        "$description": "Logo rows, console chrome, app-icon tile"
+      }
+    },
+    "primary": {
+      "$description": "Cobalt — interactive colour (buttons, links, selection, focus)",
+      "50": { "$type": "color", "$value": "#EEF2FE" },
+      "100": { "$type": "color", "$value": "#DDE5FD" },
+      "200": { "$type": "color", "$value": "#BBCAFA" },
+      "300": { "$type": "color", "$value": "#8EA5F6" },
+      "400": { "$type": "color", "$value": "#6180EE" },
+      "500": { "$type": "color", "$value": "#4262E2" },
+      "600": { "$type": "color", "$value": "#2E4BD1" },
+      "700": { "$type": "color", "$value": "#2639AE" },
+      "800": { "$type": "color", "$value": "#22328B" },
+      "900": { "$type": "color", "$value": "#1F2D6D" },
+      "950": { "$type": "color", "$value": "#141B42" }
+    },
+    "accent": {
+      "$description": "Trace — the signal colour of the brand (the trace in the mark), information and highlights. Used sparingly.",
+      "50": { "$type": "color", "$value": "#E7F9FB" },
+      "100": { "$type": "color", "$value": "#C4EFF4" },
+      "200": { "$type": "color", "$value": "#90E1EA" },
+      "300": { "$type": "color", "$value": "#4FD0DE" },
+      "400": { "$type": "color", "$value": "#22B6C8" },
+      "500": { "$type": "color", "$value": "#0A9CB1" },
+      "600": { "$type": "color", "$value": "#097E91" },
+      "700": { "$type": "color", "$value": "#0D6575" },
+      "800": { "$type": "color", "$value": "#115260" },
+      "900": { "$type": "color", "$value": "#124451" }
+    },
+    "neutral": {
+      "$description": "Graphite — cool neutral for surfaces, borders and text",
+      "0": { "$type": "color", "$value": "#FFFFFF" },
+      "25": { "$type": "color", "$value": "#FAFBFC" },
+      "50": { "$type": "color", "$value": "#F4F6F9" },
+      "100": { "$type": "color", "$value": "#ECEFF4" },
+      "150": { "$type": "color", "$value": "#E2E7EE" },
+      "200": { "$type": "color", "$value": "#D3D9E2" },
+      "300": { "$type": "color", "$value": "#B4BDCB" },
+      "400": { "$type": "color", "$value": "#8A95A8" },
+      "500": { "$type": "color", "$value": "#5F6A80" },
+      "600": { "$type": "color", "$value": "#4A5468" },
+      "700": { "$type": "color", "$value": "#353E50" },
+      "800": { "$type": "color", "$value": "#222A3A" },
+      "850": { "$type": "color", "$value": "#19202E" },
+      "900": { "$type": "color", "$value": "#121825" },
+      "950": { "$type": "color", "$value": "#0B1019" }
+    },
+    "success": {
+      "50": { "$type": "color", "$value": "#E9F7EF" },
+      "100": { "$type": "color", "$value": "#CDEEDB" },
+      "300": { "$type": "color", "$value": "#63C48E" },
+      "400": { "$type": "color", "$value": "#4CC283" },
+      "500": { "$type": "color", "$value": "#1E9256" },
+      "600": { "$type": "color", "$value": "#157845" },
+      "700": { "$type": "color", "$value": "#125F38" },
+      "900": { "$type": "color", "$value": "#0D3E26" }
+    },
+    "warning": {
+      "50": { "$type": "color", "$value": "#FEF6E7" },
+      "100": { "$type": "color", "$value": "#FCE9C2" },
+      "300": { "$type": "color", "$value": "#F2B54A" },
+      "400": { "$type": "color", "$value": "#E79A1E" },
+      "500": { "$type": "color", "$value": "#CC800B" },
+      "600": { "$type": "color", "$value": "#A86507" },
+      "700": { "$type": "color", "$value": "#864F09" },
+      "900": { "$type": "color", "$value": "#5A370F" }
+    },
+    "danger": {
+      "50": { "$type": "color", "$value": "#FDEEEE" },
+      "100": { "$type": "color", "$value": "#FAD6D7" },
+      "300": { "$type": "color", "$value": "#EC7F84" },
+      "400": { "$type": "color", "$value": "#F0787D" },
+      "500": { "$type": "color", "$value": "#CD353C" },
+      "600": { "$type": "color", "$value": "#AF262D" },
+      "700": { "$type": "color", "$value": "#8E1F25" },
+      "900": { "$type": "color", "$value": "#611C20" }
+    },
+    "chart": {
+      "$description": "Categorical series, in order. Status data (ok / low / expired) uses the semantic colours instead.",
+      "light": {
+        "1": { "$type": "color", "$value": "#2E4BD1" },
+        "2": { "$type": "color", "$value": "#0A9CB1" },
+        "3": { "$type": "color", "$value": "#7357D1" },
+        "4": { "$type": "color", "$value": "#C2418C" },
+        "5": { "$type": "color", "$value": "#566279" },
+        "6": { "$type": "color", "$value": "#A07A2C" }
+      },
+      "dark": {
+        "1": { "$type": "color", "$value": "#7D96F2" },
+        "2": { "$type": "color", "$value": "#4FD0DE" },
+        "3": { "$type": "color", "$value": "#A38BEB" },
+        "4": { "$type": "color", "$value": "#E37AB4" },
+        "5": { "$type": "color", "$value": "#A9B2C1" },
+        "6": { "$type": "color", "$value": "#D4AE5F" }
+      }
+    }
+  },
+  "theme": {
+    "$description": "Semantic roles. Components use only these (as CSS variables --sf-<role> / Tailwind classes), never palette values.",
+    "light": {
+      "bg": "#F4F6F9",
+      "surface": "#FFFFFF",
+      "surface-raised": "#FFFFFF",
+      "surface-sunken": "#ECEFF4",
+      "surface-hover": "#F4F6F9",
+      "surface-selected": "#EEF2FE",
+      "surface-inverse": "#121825",
+      "border": "#E2E7EE",
+      "border-strong": "#D3D9E2",
+      "border-input": "#8A95A8",
+      "text": "#121825",
+      "text-muted": "#4A5468",
+      "text-subtle": "#5F6A80",
+      "text-inverse": "#FFFFFF",
+      "primary": "#2E4BD1",
+      "primary-hover": "#2639AE",
+      "primary-active": "#22328B",
+      "primary-soft": "#EEF2FE",
+      "primary-soft-fg": "#2639AE",
+      "on-primary": "#FFFFFF",
+      "accent": "#097E91",
+      "accent-soft": "#E7F9FB",
+      "accent-soft-fg": "#0D6575",
+      "success": "#157845",
+      "success-solid": "#1E9256",
+      "success-soft": "#E9F7EF",
+      "success-soft-fg": "#125F38",
+      "warning": "#A86507",
+      "warning-solid": "#E79A1E",
+      "warning-soft": "#FEF6E7",
+      "warning-soft-fg": "#864F09",
+      "danger": "#AF262D",
+      "danger-solid": "#CD353C",
+      "danger-soft": "#FDEEEE",
+      "danger-soft-fg": "#8E1F25",
+      "info": "#0D6575",
+      "info-soft": "#E7F9FB",
+      "focus": "#4262E2",
+      "overlay": "rgba(11, 16, 25, 0.48)",
+      "console-chrome": "#111A33",
+      "console-chrome-fg": "#E9EDF3",
+      "console-chrome-muted": "#A3AECB",
+      "console-chrome-hover": "#1C2747",
+      "console-chrome-active": "#24315A",
+      "brand-frame": "#2E4BD1",
+      "brand-rows": "#111A33",
+      "brand-trace": "#0A9CB1"
+    },
+    "dark": {
+      "bg": "#0B1019",
+      "surface": "#121825",
+      "surface-raised": "#19202E",
+      "surface-sunken": "#0E131E",
+      "surface-hover": "#19202E",
+      "surface-selected": "#1A2550",
+      "surface-inverse": "#E9EDF3",
+      "border": "#222A3A",
+      "border-strong": "#353E50",
+      "border-input": "#5F6A80",
+      "text": "#E9EDF3",
+      "text-muted": "#A9B2C1",
+      "text-subtle": "#8E99AB",
+      "text-inverse": "#121825",
+      "primary": "#7D96F2",
+      "primary-hover": "#9BAFF6",
+      "primary-active": "#B9C8FA",
+      "primary-soft": "#1A2550",
+      "primary-soft-fg": "#B9C8FA",
+      "on-primary": "#0B1019",
+      "accent": "#4FD0DE",
+      "accent-soft": "#0F2A31",
+      "accent-soft-fg": "#90E1EA",
+      "success": "#4CC283",
+      "success-solid": "#36AC6C",
+      "success-soft": "#0F2A1D",
+      "success-soft-fg": "#9DDCB8",
+      "warning": "#F2B54A",
+      "warning-solid": "#E79A1E",
+      "warning-soft": "#2D2310",
+      "warning-soft-fg": "#F8D287",
+      "danger": "#F0787D",
+      "danger-solid": "#E1555B",
+      "danger-soft": "#301518",
+      "danger-soft-fg": "#F4ADB0",
+      "info": "#90E1EA",
+      "info-soft": "#0F2A31",
+      "focus": "#8EA5F6",
+      "overlay": "rgba(0, 0, 0, 0.6)",
+      "console-chrome": "#0A1022",
+      "console-chrome-fg": "#E9EDF3",
+      "console-chrome-muted": "#97A3C2",
+      "console-chrome-hover": "#141D38",
+      "console-chrome-active": "#1C2850",
+      "brand-frame": "#8EA5F6",
+      "brand-rows": "#FFFFFF",
+      "brand-trace": "#4FD0DE"
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "latin": {
+        "$type": "fontFamily",
+        "$value": [
+          "IBM Plex Sans Variable",
+          "IBM Plex Sans",
+          "IBM Plex Sans Arabic",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ]
+      },
+      "arabic": {
+        "$type": "fontFamily",
+        "$value": [
+          "IBM Plex Sans Arabic",
+          "IBM Plex Sans Variable",
+          "IBM Plex Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ]
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": ["IBM Plex Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
+      }
+    },
+    "fontWeight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "scale": {
+      "$description": "size / line-height in px. Arabic uses the line-height-ar column (taller ascenders/descenders). Sizes are converted to rem (16px base).",
+      "display-lg": {
+        "size": 48,
+        "lineHeight": 56,
+        "lineHeightAr": 64,
+        "weight": 600,
+        "tracking": -0.02
+      },
+      "display": {
+        "size": 36,
+        "lineHeight": 44,
+        "lineHeightAr": 52,
+        "weight": 600,
+        "tracking": -0.015
+      },
+      "h1": { "size": 24, "lineHeight": 32, "lineHeightAr": 38, "weight": 600, "tracking": -0.01 },
+      "h2": { "size": 18, "lineHeight": 26, "lineHeightAr": 30, "weight": 600, "tracking": -0.005 },
+      "h3": { "size": 15, "lineHeight": 22, "lineHeightAr": 26, "weight": 600, "tracking": 0 },
+      "body-lg": { "size": 16, "lineHeight": 24, "lineHeightAr": 28, "weight": 400, "tracking": 0 },
+      "body": { "size": 14, "lineHeight": 20, "lineHeightAr": 24, "weight": 400, "tracking": 0 },
+      "body-sm": { "size": 13, "lineHeight": 18, "lineHeightAr": 22, "weight": 400, "tracking": 0 },
+      "caption": {
+        "size": 12,
+        "lineHeight": 16,
+        "lineHeightAr": 20,
+        "weight": 500,
+        "tracking": 0.005
+      },
+      "overline": {
+        "size": 11,
+        "lineHeight": 16,
+        "lineHeightAr": 18,
+        "weight": 600,
+        "tracking": 0.06
+      }
+    },
+    "numerals": {
+      "$description": "Data uses tabular lining figures in both languages. Default numbering system: Latin digits (0-9) in Arabic too, for consistency with codes, SKUs and barcodes; an organization setting may switch Arabic UI to Arabic-Indic digits (٠-٩). Codes, SKUs, barcodes and serials are always Latin digits in a LTR-isolated span.",
+      "featureSettings": "\"tnum\" 1, \"lnum\" 1"
+    }
+  },
+  "space": {
+    "$description": "4px base grid (px).",
+    "0": 0,
+    "0.5": 2,
+    "1": 4,
+    "1.5": 6,
+    "2": 8,
+    "2.5": 10,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48,
+    "16": 64,
+    "20": 80,
+    "24": 96
+  },
+  "radius": {
+    "none": 0,
+    "xs": 2,
+    "sm": 4,
+    "md": 6,
+    "lg": 8,
+    "xl": 12,
+    "full": 9999,
+    "$description": "Controls md (6), cards and panels lg (8), dialogs and popovers xl (12). Nothing larger: no pill-shaped cards."
+  },
+  "borderWidth": { "default": 1, "strong": 2 },
+  "shadow": {
+    "light": {
+      "xs": "0 1px 1px rgba(18, 24, 37, 0.04)",
+      "sm": "0 1px 2px rgba(18, 24, 37, 0.06), 0 1px 3px rgba(18, 24, 37, 0.04)",
+      "md": "0 4px 8px -2px rgba(18, 24, 37, 0.08), 0 2px 4px -2px rgba(18, 24, 37, 0.04)",
+      "lg": "0 12px 24px -6px rgba(18, 24, 37, 0.12), 0 4px 8px -4px rgba(18, 24, 37, 0.06)",
+      "overlay": "0 24px 48px -12px rgba(18, 24, 37, 0.24)"
+    },
+    "dark": {
+      "xs": "0 1px 1px rgba(0, 0, 0, 0.3)",
+      "sm": "0 1px 2px rgba(0, 0, 0, 0.4)",
+      "md": "0 4px 8px -2px rgba(0, 0, 0, 0.5)",
+      "lg": "0 12px 24px -6px rgba(0, 0, 0, 0.55)",
+      "overlay": "0 24px 48px -12px rgba(0, 0, 0, 0.7)"
+    }
+  },
+  "elevation": {
+    "$description": "Level → surface + shadow. Higher levels in dark mode also step up the surface colour instead of relying on shadow.",
+    "0": { "surface": "bg", "shadow": "none", "use": "Page background" },
+    "1": { "surface": "surface", "shadow": "xs", "use": "Cards, panels, tables" },
+    "2": {
+      "surface": "surface-raised",
+      "shadow": "md",
+      "use": "Sticky headers, dropdowns, popovers"
+    },
+    "3": { "surface": "surface-raised", "shadow": "lg", "use": "Drawers" },
+    "4": {
+      "surface": "surface-raised",
+      "shadow": "overlay",
+      "use": "Dialogs, command palette, toasts"
+    }
+  },
+  "zIndex": {
+    "base": 0,
+    "sticky": 20,
+    "header": 30,
+    "drawer": 40,
+    "overlay": 50,
+    "dialog": 60,
+    "popover": 70,
+    "toast": 80,
+    "tooltip": 90
+  },
+  "motion": {
+    "duration": { "instant": 80, "fast": 120, "base": 180, "slow": 260 },
+    "easing": {
+      "standard": "cubic-bezier(0.2, 0, 0, 1)",
+      "enter": "cubic-bezier(0, 0, 0.2, 1)",
+      "exit": "cubic-bezier(0.4, 0, 1, 1)"
+    },
+    "$description": "Motion only communicates state change (open, close, progress, success). All motion is disabled under prefers-reduced-motion."
+  },
+  "breakpoint": { "sm": 640, "md": 768, "lg": 1024, "xl": 1280, "2xl": 1536 },
+  "layout": {
+    "sidebar": 248,
+    "sidebarCollapsed": 64,
+    "header": 56,
+    "contentMax": 1440,
+    "readingMax": 720,
+    "gutter": { "mobile": 16, "tablet": 24, "desktop": 32 },
+    "columns": { "mobile": 4, "tablet": 8, "desktop": 12 }
+  },
+  "density": {
+    "$description": "Row / control heights (px)",
+    "compact": 32,
+    "default": 40,
+    "comfortable": 48,
+    "touchTarget": 44
+  },
+  "icon": {
+    "library": "lucide-react",
+    "size": { "sm": 16, "md": 20, "lg": 24 },
+    "strokeWidth": 1.75
+  }
+}

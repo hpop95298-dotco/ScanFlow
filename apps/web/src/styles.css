@@ -1,119 +1,162 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/ibm-plex-sans/wght.css';
 @import '@fontsource/ibm-plex-sans-arabic/400.css';
 @import '@fontsource/ibm-plex-sans-arabic/500.css';
 @import '@fontsource/ibm-plex-sans-arabic/600.css';
 @import '@fontsource/ibm-plex-sans-arabic/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 
-/*
- * ScanFlow design tokens.
- * Components use semantic tokens (surface, text, border, brand…), never raw colors,
- * so light/dark themes and future white-labeling only change this file.
- */
-:root {
-  --sf-bg: #f6f7f9;
-  --sf-surface: #ffffff;
-  --sf-surface-muted: #f1f3f6;
-  --sf-border: #e3e6eb;
-  --sf-text: #111827;
-  --sf-text-muted: #5b6474;
-  --sf-brand: #1d4ed8;
-  --sf-brand-hover: #1e40af;
-  --sf-brand-soft: #e8eefc;
-  --sf-accent: #0d9488;
-  --sf-success: #15803d;
-  --sf-success-soft: #e7f6ec;
-  --sf-warning: #b45309;
-  --sf-warning-soft: #fdf3e3;
-  --sf-danger: #b91c1c;
-  --sf-danger-soft: #fdeaea;
-  --sf-focus: #2563eb;
-  color-scheme: light;
-}
+/* Design tokens — GENERATED from docs/design/DESIGN_TOKENS.json (see docs/design/DESIGN_SYSTEM.md). */
+@import './styles/tokens.css';
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --sf-bg: #0b0f17;
-    --sf-surface: #121826;
-    --sf-surface-muted: #182033;
-    --sf-border: #263047;
-    --sf-text: #e6e9ef;
-    --sf-text-muted: #9aa3b5;
-    --sf-brand: #6b8cff;
-    --sf-brand-hover: #8aa4ff;
-    --sf-brand-soft: #1a2442;
-    --sf-accent: #2dd4bf;
-    --sf-success: #4ade80;
-    --sf-success-soft: #12291c;
-    --sf-warning: #fbbf24;
-    --sf-warning-soft: #2d2412;
-    --sf-danger: #f87171;
-    --sf-danger-soft: #2e1515;
-    --sf-focus: #8aa4ff;
-    color-scheme: dark;
+/* The design-system preview (/design) renders every scale step from the token file by name. */
+@source inline('text-{display-lg,display,h1,h2,h3,body-lg,body,body-sm,caption,overline} rounded-{xs,sm,md,lg,xl} shadow-{xs,sm,md,lg}');
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@layer base {
+  /*
+   * Grid items default to min-width:auto, so one wide table or a scrolling tab list widens the
+   * whole column on phones. Zero-specificity, so any min-w-* utility still wins.
+   */
+  :where(.grid) > * {
+    min-width: 0;
+  }
+
+  /*
+   * Scroll containers must contain their absolutely positioned descendants (sr-only labels in
+   * table row actions); otherwise a wide table still widens the page.
+   */
+  :where(.overflow-x-auto, .overflow-auto) {
+    position: relative;
+  }
+
+  /*
+   * Radix renders an invisible native input after radios, checkboxes and switches inside a
+   * <form> and shifts it with translateX(-100%). In RTL that lands past the left edge and
+   * makes the page scroll sideways; keep it over its control instead.
+   */
+  :is([role='radio'], [role='checkbox'], [role='switch']) + input[aria-hidden='true'] {
+    transform: none !important;
+  }
+
+  html {
+    scroll-padding-top: calc(var(--sf-header) + 1rem);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--sf-bg);
+    color: var(--sf-text);
+    font-family: var(--sf-font-sans);
+    font-size: var(--text-body);
+    line-height: var(--sf-lh-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--sf-primary-soft);
+    color: var(--sf-primary-soft-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sf-focus);
+    outline-offset: 2px;
+  }
+
+  /* Arabic: never letter-spaced or upper-cased (BRAND_GUIDELINES §5). */
+  html[lang='ar'] .uppercase {
+    text-transform: none;
+  }
+
+  code,
+  kbd,
+  samp {
+    font-family: var(--sf-font-mono);
   }
 }
 
-:root[data-theme='dark'] {
-  --sf-bg: #0b0f17;
-  --sf-surface: #121826;
-  --sf-surface-muted: #182033;
-  --sf-border: #263047;
-  --sf-text: #e6e9ef;
-  --sf-text-muted: #9aa3b5;
-  --sf-brand: #6b8cff;
-  --sf-brand-hover: #8aa4ff;
-  --sf-brand-soft: #1a2442;
-  --sf-accent: #2dd4bf;
-  --sf-success: #4ade80;
-  --sf-success-soft: #12291c;
-  --sf-warning: #fbbf24;
-  --sf-warning-soft: #2d2412;
-  --sf-danger: #f87171;
-  --sf-danger-soft: #2e1515;
-  --sf-focus: #8aa4ff;
-  color-scheme: dark;
+@utility tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: var(--sf-numerals);
 }
 
-@theme inline {
-  --color-bg: var(--sf-bg);
-  --color-surface: var(--sf-surface);
-  --color-surface-muted: var(--sf-surface-muted);
-  --color-line: var(--sf-border);
-  --color-fg: var(--sf-text);
-  --color-fg-muted: var(--sf-text-muted);
-  --color-brand: var(--sf-brand);
-  --color-brand-hover: var(--sf-brand-hover);
-  --color-brand-soft: var(--sf-brand-soft);
-  --color-accent: var(--sf-accent);
-  --color-success: var(--sf-success);
-  --color-success-soft: var(--sf-success-soft);
-  --color-warning: var(--sf-warning);
-  --color-warning-soft: var(--sf-warning-soft);
-  --color-danger: var(--sf-danger);
-  --color-danger-soft: var(--sf-danger-soft);
-  --font-sans: 'Inter Variable', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+/* Mirror directional icons in right-to-left layouts. */
+@utility flip-rtl {
+  &:where([dir='rtl'], [dir='rtl'] *) {
+    transform: scaleX(-1);
+  }
 }
 
-html[lang='ar'] {
-  --font-sans: 'IBM Plex Sans Arabic', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+@utility skeleton {
+  background: var(--sf-surface-sunken);
+  border-radius: var(--radius-sm);
+  animation: sf-pulse 1.4s var(--sf-ease-standard) infinite;
 }
 
-body {
-  background: var(--sf-bg);
-  color: var(--sf-text);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+@keyframes sf-pulse {
+  50% {
+    opacity: 0.55;
+  }
 }
 
-:focus-visible {
-  outline: 2px solid var(--sf-focus);
-  outline-offset: 2px;
+@keyframes sf-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sf-scale-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@keyframes sf-slide-in-end {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes sf-slide-in-start {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@utility animate-fade-in {
+  animation: sf-fade-in var(--sf-duration-base) var(--sf-ease-enter);
+}
+
+@utility animate-scale-in {
+  animation: sf-scale-in var(--sf-duration-base) var(--sf-ease-enter);
+}
+
+/* Drawer from the inline-end edge: right in LTR, left in RTL. */
+@utility animate-drawer-end {
+  animation: sf-slide-in-end var(--sf-duration-slow) var(--sf-ease-enter);
+  &:where([dir='rtl'], [dir='rtl'] *) {
+    animation-name: sf-slide-in-start;
+  }
+}
+
+@utility animate-drawer-start {
+  animation: sf-slide-in-start var(--sf-duration-slow) var(--sf-ease-enter);
+  &:where([dir='rtl'], [dir='rtl'] *) {
+    animation-name: sf-slide-in-end;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }

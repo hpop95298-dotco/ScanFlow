@@ -5,3 +5,6 @@ pnpm-lock.yaml
 engine/out
 engine/build
 *.md
+
+# Generated from docs/design/DESIGN_TOKENS.json (pnpm --filter @scanflow/web tokens)
+apps/web/src/styles/tokens.css
