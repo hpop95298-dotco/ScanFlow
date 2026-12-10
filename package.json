@@ -20,7 +20,10 @@
     "test": "pnpm -r test",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "db:up": "docker compose up -d",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:bootstrap": "pnpm --filter @scanflow/api db:bootstrap",
+    "db:migrate": "pnpm --filter @scanflow/api db:migrate",
+    "test:db": "pnpm --filter @scanflow/api test:db"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

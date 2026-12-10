@@ -405,7 +405,9 @@ Each step ends with working, tested, demoable functionality.
 
 - Argon2id password hashing; rate-limited login; account lockout; refresh-token rotation with reuse detection.
 - **Row-Level Security design:**
-  - `scanflow_owner` — owns schema, runs migrations only.
+  - `scanflow_bootstrap` — privileged provisioning role (database and role creation only); never used by the API. _(Added 2026-12-09, see §13.2.)_
+  - `scanflow_owner` — owns schema, runs migrations only. **Not a superuser** _(clarified 2026-12-09, §13.2)_.
+  - `scanflow_auth_fn` — `NOLOGIN`, non-superuser, `BYPASSRLS`; owns only the narrowly scoped `SECURITY DEFINER` authentication functions; owns no tables. _(Added 2026-12-09, §13.2.)_
   - `scanflow_app` — role the API connects as: `NOBYPASSRLS`, not table owner, granted only the privileges each table needs (no UPDATE/DELETE on `stock_movements`, `stocktake_counts`, `activity_log`).
   - Every tenant table: `ENABLE` + `FORCE ROW LEVEL SECURITY`, policy `USING (organization_id = current_setting('app.org_id', true)::uuid)` with matching `WITH CHECK`.
   - The API runs each request in a transaction and sets `SET LOCAL app.org_id` from the **verified membership**, never from client input. Without it set, policies return zero rows (fail closed).
@@ -437,6 +439,8 @@ Each feature in the UI and docs is labelled as one of: **Implemented & tested**,
 | Team size / contributors | ⏳ *Placeholder — to be confirmed by the project owners* |
 | Deadlines / milestones | ⏳ *Placeholder — to be confirmed by the project owners* |
 | Non-functional targets | ⏳ *Placeholder — to be confirmed by the project owners* |
+| DB access library | ✅ Kysely + hand-written SQL migrations in `db/migrations/` (2026-12-09, §13.1 D2) |
+| Step 1 identity, auth and tenancy design | ✅ Approved 2026-12-09 — see §13 |
 
 ---
 
@@ -447,7 +451,8 @@ Each entry states only what is actually implemented and tested.
 | Step | Status | Notes |
 |---|---|---|
 | 0. Foundation | ✅ **Complete** (2026-12-09) — implemented & tested 2026-12-06, re-verified 2026-12-09; live PostgreSQL and S3 (SeaweedFS) verified; first GitHub Actions run green: [run 48400351473](https://github.com/hpop95298-dotco/ScanFlow/actions/runs/48400351473) | See details below |
-| 1–9 | ⏳ Not started | — |
+| 1. Identity & tenancy | ⏳ Design approved 2026-12-09 (§13). Phase 1 of 7 implemented, verified locally and approved for commit 2026-12-10 (database integration tests run locally only until Phase 7); phases 2–7 not started | See "Step 1 — Phase 1" below |
+| 2–9 | ⏳ Not started | — |
 
 ### Step 0 — what is actually implemented and verified
 
@@ -486,6 +491,141 @@ Each entry states only what is actually implemented and tested.
 - The `mailpit` image uses the `latest` tag (local dev only); pin before any shared environment. SeaweedFS is pinned to 4.55.
 - GitHub Actions warns that `actions/checkout@v4`, `actions/setup-node@v4` and `pnpm/action-setup@v4` target the deprecated Node.js 20 runtime (currently forced onto Node.js 24). Not a failure; update the action versions in a later maintenance change.
 - `ubuntu-latest` now resolves to Ubuntu 26.04 (GCC 15.2), while local Linux validation used Ubuntu 24.04 (GCC 13.3); both passed.
+
+### Step 1 — Phase 1 (roles, bootstrap, migration runner, migration 001)
+
+| Area | Implemented | Verified by (local PostgreSQL 16.16, 2026-12-10) |
+|---|---|---|
+| Roles (`pnpm db:bootstrap`, `apps/api/src/db/bootstrap.ts`) | Creates/re-asserts `scanflow_owner`, `scanflow_auth_fn`, `scanflow_app` with the §13.2 attributes (all three `NOINHERIT`); passwords sent as client-computed SCRAM-SHA-256 verifiers (plaintext never reaches the server); only membership: `scanflow_auth_fn` → `scanflow_owner` with `INHERIT FALSE, SET TRUE, ADMIN FALSE`; creates the database if missing; database owned by `scanflow_owner`; `PUBLIC` loses `CONNECT`/`TEMP` and all rights on `public`; schema `scanflow` owned by `scanflow_owner` (`USAGE` for `scanflow_app`, `scanflow_auth_fn`); `search_path = scanflow` for owner and app; default privileges revoke `EXECUTE` on new functions from `PUBLIC`. Ends with a verification that fails on any deviating attribute or extra membership | Run twice on `scanflow` (second run: no changes, verification passed); 5 integration tests |
+| Migration runner (`pnpm db:migrate`, `apps/api/src/db/migrations.ts`) | Kysely; `db/migrations/NNN_name.sql`; one transaction per file including its bookkeeping row; session advisory lock (concurrent run fails fast); SHA-256 of the normalized file (CRLF/BOM-insensitive) re-validated for every applied migration before anything runs; refuses renamed/missing/out-of-order files; refuses superuser/`BYPASSRLS` connections and roles that do not own the schema | Run twice on `scanflow` (1 applied, then 0); 8 unit tests (plus 4 for the SCRAM verifier); 7 integration tests (tampered checksum, failing migration fully rolled back, held lock, superuser refused, concurrent runs) |
+| Migration 001 (`db/migrations/001_foundations.sql`) | `scanflow.schema_migrations` (no grants); `app_current_user_id()` / `app_current_org_id()` (fail-closed, schema-qualified SQL-standard bodies, `EXECUTE` only for `scanflow_app`); `reject_modification()` trigger function (no `PUBLIC` execute). No tenant tables | 10 integration tests: ownership, `scanflow_app` owns nothing / has no DDL / cannot `SET ROLE`, no `PUBLIC` grants, context NULL when unset or empty, error when malformed, no leak between transactions on one connection, append-only trigger |
+
+`pnpm test:db` runs the integration tests in a separate `scanflow_test` database that the tests drop and re-provision on every run; it is not part of `pnpm check`. 22/22 passed locally; not yet run in GitHub Actions (that is Phase 7).
+
+**Known limitations after Phase 1**
+- ✅ **API now connects as `scanflow_app`** (2026-12-10, owner-approved): persistent owner/app passwords generated locally and applied with `pnpm db:bootstrap` (run twice); `DATABASE_URL` switched to `scanflow_app`. Verified: `/health/ready` → 200; PostgreSQL shows the API session as `scanflow_app` (not superuser, no `BYPASSRLS`, owns 0 objects).
+- ⏳ **Required for Phase 3 — not implemented yet:** the API startup guard that refuses to start if its database role is a superuser, has `BYPASSRLS` or owns any object (§13.2). Until then this is enforced only by the role attributes that `db:bootstrap` sets and verifies.
+- `scanflow_owner` can `SET ROLE scanflow_auth_fn` (and so bypass RLS) — required to give SECURITY DEFINER functions to that role in migration 003. It never inherits it; its credentials are used only by `pnpm db:migrate`.
+- `PUBLIC` can still connect to the maintenance database `postgres` (cluster default; it holds no ScanFlow data).
+- Local `scanflow_bootstrap` password rotated on 2026-12-10 (role password changed in PostgreSQL with a client-computed SCRAM verifier; `.env` updated). `docker-compose.yml` no longer has a default for `POSTGRES_PASSWORD` and refuses to start without it.
+- Roles are cluster-wide: `pnpm test:db` works only in `scanflow_test`, but its bootstrap step re-applies the role attributes and the passwords from the environment to the shared roles (same values when run with the local `.env`).
+- The PostgreSQL integration suite is **not part of GitHub Actions yet**; the dedicated `db-integration` job is Phase 7 (§13.7).
+
+---
+
+## 13. Step 1 — approved implementation design (2026-12-09)
+
+Approved by the project owners on 2026-12-09 after the Step 1 audit. Scope and "Done when" remain exactly as in §8. This section records the decisions and the corrected role and test design; it adds detail to §5.3 and §9 and does not replace them.
+
+### 13.1 Decisions
+
+| # | Decision |
+|---|---|
+| D1 | Step 1 includes register, login, logout, refresh, invitations **and password reset**. Reset tokens are random, stored hashed, expiring and single-use; responses are generic (no email enumeration); local mail goes to Mailpit. |
+| D2 | **Kysely** for typed queries + hand-written SQL migrations in `db/migrations/`. Migration runner: one transaction per migration, PostgreSQL advisory lock, checksums of applied files, safe re-runs. No Drizzle. |
+| D3 | Four database roles — see §13.2 (owner correction applied). |
+| D4 | `jose`, HS256, secret ≥ 32 random bytes. Access token 15 min, validated for `iss`, `aud`, `sub`, `iat`, `exp`, `jti`; kept in memory on the client (never `localStorage`). Refresh tokens are opaque, random, stored as hashes, rotated on every use. Refresh cookie: `HttpOnly`, `Secure` in production, `SameSite=Strict`, path-scoped to the auth routes. Origin validation and explicit CSRF protection on cookie endpoints. |
+| D5 | Argon2id via `@node-rs/argon2`, after verifying Node 22 compatibility and a successful install in CI. |
+| D6 | Organization-scoped routes use `/api/v1/orgs/:orgId/...`. |
+| D7 | Minimal bilingual (AR/EN, RTL/LTR) screens: login, registration, invitation acceptance, password reset, organization switching — using the existing design system. |
+| D8 | UUID v7 generated in the application (`uuid` package). |
+| D9 | Fail-closed context helpers using `nullif(current_setting(..., true), '')`, and an additional `app.user_id` context. Both set only with parameterized `set_config(..., true)` inside a transaction: user context from the verified JWT, then organization context from a verified **active membership**. A client-supplied organization ID is never treated as authorization. |
+| D10 | `activity_log` stays organization-scoped. Failed-login tracking belongs to the authentication rate-limiting mechanism. |
+| D11 | Rate limiting and **temporary** account lockout in Step 1 (security baseline, §9). No permanent lockout; no account-enumeration responses. Advanced risk analytics deferred. |
+| D12 | Membership status: `active`, `suspended`. |
+| D13 | Self-service registration: user, organization and initial `owner` membership are created atomically. `organizations.industry_code` stays nullable until Step 2. |
+
+### 13.2 Database roles
+
+| Role | Attributes | Owns | Used for |
+|---|---|---|---|
+| `scanflow_bootstrap` | `LOGIN SUPERUSER` (the cluster's bootstrap user) | — | Provisioning only: creating roles and the database. Never used by the API or migrations. |
+| `scanflow_owner` | `LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE` | Database, schema, tables, sequences, non-definer functions | Running migrations only. Never used by the API at runtime. |
+| `scanflow_auth_fn` | `NOLOGIN NOSUPERUSER BYPASSRLS` | Only the `SECURITY DEFINER` authentication functions; **no tables** | Executing those functions. Granted only the minimum table/column privileges each function needs. |
+| `scanflow_app` | `LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE` | Nothing | The API at runtime. No DDL, no role management, no RLS bypass. |
+
+Rules:
+
+- Every tenant table keeps `ENABLE` + `FORCE ROW LEVEL SECURITY` (§9).
+- Every `SECURITY DEFINER` function: fixed `search_path` (`pg_catalog`, then the application schema), schema-qualified references, no dynamic SQL built from input, `REVOKE EXECUTE ... FROM PUBLIC`, `GRANT EXECUTE` only to `scanflow_app`. Because its owner bypasses RLS, each function restricts its own reads and writes to the single row(s) its arguments identify.
+- The API refuses to start if its database role is a superuser, has `BYPASSRLS`, or owns any object.
+- Views (if any) use `security_invoker = true`.
+- **Environment consequence (verified 2026-12-09 on PostgreSQL 16):** the bootstrap superuser created by the Docker image (`POSTGRES_USER`) cannot lose `SUPERUSER` ("The bootstrap user must have the SUPERUSER attribute"). The Compose bootstrap user therefore becomes `scanflow_bootstrap`, and `scanflow_owner` is created afterwards as a normal role. Existing local databases need their volume recreated. ✅ _Applied 2026-12-09 with owner approval: Compose bootstrap user is `scanflow_bootstrap`; the empty local `scanflow_pgdata` volume was recreated._
+
+### 13.3 Tenant context and data access
+
+- `app_current_user_id()` / `app_current_org_id()` return `NULL` when the setting is missing or empty, so policies match no rows (fail closed).
+- Request flow: verify the access token → `set_config('app.user_id', <sub>, true)` → look up an **active** membership for `(user, :orgId)` → if none, respond 404 and do no tenant work → `set_config('app.org_id', <membership.organization_id>, true)` → RBAC check from the membership's role.
+- All tenant queries go through one transaction-scoped helper. Request handlers never call `pool.query` directly (enforced by lint rule and review). On error the connection is discarded, not returned to the pool.
+- Policy summary: organization-scoped tables (`memberships` writes, `invitations`, `activity_log`) require `organization_id = app_current_org_id()`. User-scoped access without organization context is limited to the user's own profile, own memberships, the names of organizations they belong to, and their own refresh tokens. `users.is_platform_admin` grants **no** tenant access.
+
+### 13.4 Authentication safeguards
+
+- Invitation, refresh and password-reset tokens: cryptographically random, stored only as hashes, expiring; invitation and reset tokens are single-use. Adds `password_reset_tokens` (id, user_id, token_hash, expires_at, used_at) to the §5.3 identity tables.
+- Refresh-token reuse revokes the **entire token family**.
+- Single-owner invariant: an organization always keeps at least one active `owner`; enforced in the database with row locking so that concurrent demote/remove attempts cannot both succeed.
+- Every organization-scoped write is authorized by RBAC and recorded in `activity_log` in the **same transaction**. Activity records never contain password hashes, refresh, invitation or reset tokens (or their hashes).
+
+### 13.5 Migration sequence
+
+Each migration runs in one transaction; a table, its `ENABLE`/`FORCE` RLS, its policies and its grants are created together, so no table is ever reachable by `scanflow_app` without RLS.
+
+| # | Content |
+|---|---|
+| Bootstrap (script, as `scanflow_bootstrap`, re-runnable) | Create/alter `scanflow_owner`, `scanflow_auth_fn`, `scanflow_app` with the §13.2 attributes (passwords from environment variables); database and schema ownership; `CONNECT`/`USAGE` grants. |
+| 001 | Migration bookkeeping, context helpers, reusable "reject UPDATE/DELETE" trigger function. |
+| 002 | `users` (unique `lower(email)`, temporary-lockout columns), `organizations` (unique `slug`), `memberships` (unique `(organization_id, user_id)`, role/status checks, `UNIQUE (organization_id, id)`), single-owner invariant. |
+| 003 | `refresh_tokens` (token family, rotation, reuse detection), `password_reset_tokens`, authentication definer functions. |
+| 004 | Atomic registration (user + organization + owner membership), `invitations` (composite FK to the inviting membership), invitation acceptance function. |
+| 005 | `activity_log` (append-only: no UPDATE/DELETE grants + rejecting trigger). |
+| Policy check (test) | Every table except migration bookkeeping has RLS enabled and forced, at least one policy, and an owner other than `scanflow_app`. |
+
+### 13.6 Security test matrix
+
+Real PostgreSQL 16; every assertion runs as `scanflow_app` (SQL level) or through the API (`app.inject`). Fixtures: organizations A and B; users `uA` (owner of A), `uB` (owner of B), `uAB` (member of both), `uX` (no membership), `vA` (viewer in A), `pAdmin` (platform admin, no membership).
+
+| ID | Test | Expected |
+|---|---|---|
+| T-01–T-03 | As `uA` in A: SELECT / UPDATE / DELETE B's rows | 0 rows visible / affected |
+| T-04, T-05 | INSERT a row for B; UPDATE a row of A to B's `organization_id` | Rejected by `WITH CHECK` |
+| T-06a | `app.user_id` set, **no** `app.org_id`: organization-scoped tables (`invitations`, `activity_log`, other organizations' memberships) | Not visible, not writable |
+| T-06b | `app.user_id` set, no `app.org_id`: user-scoped records | Only own profile, own memberships, names of own organizations, own refresh tokens |
+| T-06c | Neither context set | All protected tables return 0 rows; writes rejected |
+| T-06d | `uAB` with org context A, and `uAB` with no org context | Seeing own membership in B exposes **no** B tenant data (invitations, activity, other members) |
+| T-07 | Malformed context value | Error; no rows |
+| T-08 | `scanflow_app` attributes | Not superuser, no `BYPASSRLS`, owns nothing; cannot disable row security |
+| T-09 | Policy check (§13.5) | Passes for every table |
+| T-10 | Query without any `organization_id` filter | Only the current organization's rows |
+| T-11–T-13 | API: `uA` calls `/orgs/B/...`; `uX` calls any org route; forged `organization_id` in body | 404/403; nothing read or written in B |
+| T-14 | `uAB` switches A ↔ B | Each request sees only the selected organization; no membership is created |
+| T-15 | `vA` attempts owner-only actions | 403 (RBAC); nothing written |
+| T-16 | Cross-tenant reference (e.g. invitation in A citing a membership in B) | Rejected by composite FK |
+| T-17 | Suspended membership | Treated as non-member |
+| T-18 | Expired / tampered / wrong `iss`/`aud` access token | 401 |
+| T-19 | Two concurrent transactions each demoting/removing one of the last owners | At most one succeeds; the organization keeps an owner |
+| T-20–T-22 | Pool with one connection: A then B; A rolled back then no context; concurrent A and B | No context or data leaks between requests |
+| T-23 | Refresh-token reuse | Whole family revoked; 401 |
+| T-24 | Invitation: wrong email, expired, reused | Rejected; no membership |
+| T-25 | Password reset: unknown email, expired, reused token | Generic response; token single-use; old refresh tokens revoked after reset |
+| T-26 | Login throttling and temporary lockout | Generic error; lock expires; no enumeration |
+| T-27 | `pAdmin` without membership | No tenant data via API or SQL |
+| T-28 | Activity log after register, invite, accept, reset, role change | One row per org-scoped write, same transaction; no secrets or hashes in any field |
+
+### 13.7 CI
+
+A new `db-integration` job (existing `web-and-api` and `engine` jobs unchanged): `postgres:16-alpine` service with `POSTGRES_USER=scanflow_bootstrap` and a CI-only throwaway password → bootstrap → migrate (run twice to prove re-runs are safe) → API integration tests as `scanflow_app`. The service container is discarded after each run. Locally, integration tests use a separate `scanflow_test` database and are not part of `pnpm check`.
+
+### 13.8 Implementation phases (each reviewed before the next)
+
+1. Roles, bootstrap script, migration runner, migration 001, `.env.example` (environment changes shown before any `.env` change).
+2. Migrations 002–005 + policy check + SQL-level tests (T-01–T-10, T-16, T-19).
+3. Data-access helper, startup guard, pool tests (T-20–T-22).
+4. Authentication: register, login, refresh, logout, password reset, throttling/lockout (T-18, T-23, T-25, T-26).
+5. Organizations, memberships, RBAC, invitations, activity log (T-11–T-15, T-17, T-24, T-27, T-28).
+6. Web screens (D7).
+7. CI job; Step 1 complete only when all tests pass locally **and** in GitHub Actions.
+
+No commit or push without explicit owner approval of the implementation.
 
 ---
 
