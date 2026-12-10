@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Monitor, Moon, Sun } from 'lucide-react';
+import { RadioGroup } from 'radix-ui';
 import { applyTheme, readTheme, type ThemePreference } from '../lib/theme';
+import { cn } from '../lib/cn';
 
 const OPTIONS: {
   value: ThemePreference;
@@ -13,33 +15,40 @@ const OPTIONS: {
   { value: 'system', icon: Monitor, key: 'shell.themeSystem' },
 ];
 
-export function ThemeSwitcher() {
+export function ThemeSwitcher({ tone = 'default' }: { tone?: 'default' | 'console' }) {
   const { t } = useTranslation();
   const [theme, setTheme] = useState<ThemePreference>(readTheme);
-
   return (
-    <div
-      role="radiogroup"
+    <RadioGroup.Root
       aria-label={t('shell.theme')}
-      className="flex rounded-md border border-line bg-surface p-0.5"
+      orientation="horizontal"
+      value={theme}
+      onValueChange={(value) => {
+        const next = value as ThemePreference;
+        setTheme(next);
+        applyTheme(next);
+      }}
+      className={cn(
+        'flex rounded-md p-0.5',
+        tone === 'console' ? 'bg-console-chrome-hover' : 'border border-border bg-surface-sunken',
+      )}
     >
       {OPTIONS.map(({ value, icon: Icon, key }) => (
-        <button
+        <RadioGroup.Item
           key={value}
-          type="button"
-          role="radio"
-          aria-checked={theme === value}
+          value={value}
           title={t(key)}
-          onClick={() => {
-            setTheme(value);
-            applyTheme(value);
-          }}
-          className={`rounded p-1.5 ${theme === value ? 'bg-brand-soft text-brand' : 'text-fg-muted hover:text-fg'}`}
+          className={cn(
+            'inline-flex size-7 items-center justify-center rounded-sm transition-colors',
+            tone === 'console'
+              ? 'text-console-chrome-muted hover:text-console-chrome-fg data-[state=checked]:bg-console-chrome-active data-[state=checked]:text-console-chrome-fg'
+              : 'text-text-subtle hover:text-text data-[state=checked]:bg-surface data-[state=checked]:text-text data-[state=checked]:shadow-xs',
+          )}
         >
           <Icon className="size-4" aria-hidden="true" />
           <span className="sr-only">{t(key)}</span>
-        </button>
+        </RadioGroup.Item>
       ))}
-    </div>
+    </RadioGroup.Root>
   );
 }

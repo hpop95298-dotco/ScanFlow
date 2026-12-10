@@ -20,6 +20,11 @@ export const en = {
     themeSystem: 'System',
     developmentBuild: 'Development build',
     footerAttribution: 'Original Project Concept and Direction: {{team}}',
+    search: 'Search',
+    notifications: 'Notifications',
+    account: 'Account',
+    previewAs: 'Preview as',
+    console: 'Console',
   },
   status: {
     implemented: 'Implemented & tested',
@@ -27,6 +32,7 @@ export const en = {
     simulated: 'Simulated / demo data',
     planned: 'Planned',
     inProgress: 'In progress',
+    preview: 'Preview',
   },
   dashboard: {
     title: 'Dashboard',

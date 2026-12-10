@@ -23,6 +23,11 @@ export const ar: TranslationShape = {
     themeSystem: 'حسب النظام',
     developmentBuild: 'نسخة تطوير',
     footerAttribution: 'الفكرة الأصلية للمشروع وتوجيهه: {{team}}',
+    search: 'بحث',
+    notifications: 'الإشعارات',
+    account: 'الحساب',
+    previewAs: 'معاينة بدور',
+    console: 'وحدة التحكم',
   },
   status: {
     implemented: 'منفَّذ ومختبَر',
@@ -30,6 +35,7 @@ export const ar: TranslationShape = {
     simulated: 'محاكاة / بيانات تجريبية',
     planned: 'مخطَّط',
     inProgress: 'قيد التنفيذ',
+    preview: 'معاينة',
   },
   dashboard: {
     title: 'لوحة التحكم',
