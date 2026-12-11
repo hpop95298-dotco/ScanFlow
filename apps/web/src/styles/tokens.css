@@ -320,6 +320,8 @@ html[lang='ar'] {
 /* Tailwind theme: semantic tokens only. Default palettes, sizes, radii and shadows are removed. */
 @theme inline {
   --color-*: initial;
+  --color-white: white;
+  --color-black: black;
   --color-bg: var(--sf-bg);
   --color-surface: var(--sf-surface);
   --color-surface-raised: var(--sf-surface-raised);

@@ -949,8 +949,9 @@ export function ReviewPage() {
             tone="danger"
           />
         </div>
-        <div className="grid gap-6 xl:grid-cols-12">
-          <Card className="xl:col-span-8">
+        {/* Seven numeric columns need the full width; the summary chart sits below. */}
+        <div className="grid gap-6">
+          <Card>
             <div className="flex flex-wrap items-center gap-3 border-b border-border p-4">
               <SegmentedControl
                 label={tx(L('Variance direction', 'اتجاه الفرق'))}
@@ -977,7 +978,7 @@ export function ReviewPage() {
               }
             />
           </Card>
-          <Card className="xl:col-span-4">
+          <Card>
             <CardHeader
               title={tx(L('Variance by category', 'الفروقات حسب الفئة'))}
               description={tx(L('Value impact', 'الأثر المالي'))}

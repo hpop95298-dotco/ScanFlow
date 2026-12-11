@@ -117,6 +117,10 @@ export function renderTokensCss(tokens: DesignTokens): string {
     '/* Tailwind theme: semantic tokens only. Default palettes, sizes, radii and shadows are removed. */',
     '@theme inline {',
     '  --color-*: initial;',
+    // Absolute white/black stay available for content on fixed dark brand surfaces and for
+    // barcode/label backgrounds that must stay white in every theme.
+    '  --color-white: white;',
+    '  --color-black: black;',
     ...roles.map((role) => `  --color-${role}: var(--sf-${role});`),
     '  --color-brand-ink: var(--sf-brand-ink);',
     ...[1, 2, 3, 4, 5, 6].map((n) => `  --color-chart-${n}: var(--sf-chart-${n});`),

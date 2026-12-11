@@ -37,6 +37,23 @@ describe('design conventions', () => {
     text: readFileSync(path, 'utf8'),
   }));
 
+  it('only uses colour utilities the generated theme defines', () => {
+    // The theme resets Tailwind's palette (--color-*: initial), so an undefined colour
+    // utility silently renders nothing — e.g. invisible white text on a dark panel.
+    const theme = readFileSync(join(SRC, 'styles', 'tokens.css'), 'utf8');
+    const defined = new Set([...theme.matchAll(/--color-([a-z0-9-]+):/g)].map((m) => m[1]));
+    const colour =
+      /^(?:[a-z0-9-]+:)*(?:text|bg|border|ring|outline|fill|stroke|from|to|via|divide|placeholder|decoration|accent|caret)-(white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+)(?:\/\d+)?$/;
+    const missing = sources.flatMap(({ path, text }) =>
+      classStrings(text)
+        .flatMap((s) => s.split(/\s+/))
+        .map((c) => c.match(colour)?.[1])
+        .filter((name): name is string => Boolean(name) && !defined.has(name!))
+        .map((name) => `${path}: ${name}`),
+    );
+    expect(missing).toEqual([]);
+  });
+
   it('uses logical (start/end) utilities instead of left/right', () => {
     const offenders = sources.flatMap(({ path, text }) =>
       classStrings(text)
