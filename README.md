@@ -18,7 +18,7 @@ Original Project Concept and Direction: **ScanFlow Project Team** — see [docs/
 |---|---|
 | Source code | this repository |
 | Project report (problem, goals, design, data structures, algorithms, complexity, test cases, screenshots) | [docs/submission/ScanFlow-Report.pdf](docs/submission/ScanFlow-Report.pdf) · source: [REPORT.md](docs/submission/REPORT.md) |
-| Presentation | [docs/submission/ScanFlow-Presentation.pptx](docs/submission/ScanFlow-Presentation.pptx) |
+| Presentation | [docs/submission/ScanFlow-Presentation.pptx](docs/submission/ScanFlow-Presentation.pptx) · [PDF](docs/submission/ScanFlow-Presentation.pdf) |
 | Screenshots | [docs/submission/screenshots/](docs/submission/screenshots/) |
 | Repository link | [docs/submission/GITHUB_LINK.txt](docs/submission/GITHUB_LINK.txt) |
 
